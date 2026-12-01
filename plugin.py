@@ -1,5 +1,5 @@
 """
-<plugin key="GoveeDiscovery" name="Govee Local Api Control" author="Mark Heinis" version="0.0.2"  wikilink="https://github.com/galadril/Domoticz-Govee-Plugin" externallink="">
+<plugin key="GoveeDiscovery" name="Govee Local Api Control" author="Mark Heinis" version="0.0.3"  wikilink="https://github.com/galadril/Domoticz-Govee-Plugin" externallink="">
     <description>
         Plugin to discover Govee devices on the local network and create/update devices in Domoticz.
     </description>
@@ -35,7 +35,12 @@ class GoveeDiscovery:
         if Parameters["Mode6"] != "0":
             Domoticz.Debugging(int(Parameters["Mode6"]))
             DumpConfigToLog()
-        Domoticz.Heartbeat(int(Parameters["Mode1"]))
+        try:
+            interval = max(1, int(Parameters["Mode1"]))
+        except (ValueError, TypeError):
+            Domoticz.Error("Invalid scan interval '" + str(Parameters["Mode1"]) + "', using 10 seconds")
+            interval = 10
+        Domoticz.Heartbeat(interval)
         return True
 
     def onStop(self):
@@ -87,7 +92,7 @@ class GoveeDiscovery:
             Domoticz.Log("Error: '"+str(e)+"'")
 
     def onHeartbeat(self):
-        Domoticz.Log("onHeartbeat called")
+        Domoticz.Debug("onHeartbeat called")
         self.scan_devices()
 
     def scan_devices(self):
